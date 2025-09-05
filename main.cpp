@@ -17,14 +17,18 @@ char* Strncpy(char* new_str, const char* ptr, size_t num); //копирование n симво
 char* Strcat(char* first_str, const char* second_str); //склеивание двух строк и возвращение указателя на первый символ
 char* Strncat(char* first_str, const char* second_str, size_t num);
 char* Fgets(char* ptr, int num, FILE* file);//считывает символы из входного потока
-char* Getline(int size_buff, FILE* file); //считывает строку из входного потока и сохраняет в буффер
+char* Getline(char* buff, int size_buff, FILE* file); //считывает строку из входного потока и сохраняет в буффер
 char* Strdup(const char* str);
+long long int Strstr(const char* String, const char* SubString);//ищет подстроку SubString в String и возвращает индекс символа первого вхождения
 
 int main(void) {
     FILE* file = fopen("stroka.txt","r");
-    printf("%s", Getline(15,file));
-    char *src = "My string. \n"; // Строка которую будем дублировать
-    printf("%d %d", strlen(src), Strlen(src)) ;
+    char* buff = 0;
+    char str1[20] = "vdcabcvd ";
+    char str2[10] = "abc";
+    printf("%s\n", Strcat(str1, str2));
+    printf("%lld\n", Strstr(str1, str2));
+    printf("%s", Getline(buff , 3 , file));
     return 0;
 }
 
@@ -65,61 +69,62 @@ int Strlen(const char* ptr) {
 char* Strcpy(char* new_str, const char* ptr) {
 
     char* now_new_str = new_str;
-    while (*ptr != '\0') {
-        *now_new_str = *ptr;
-        ptr++;
-        now_new_str++;
+    int index = 0;
+    while (*(ptr + index) != '\0') {
+        *(now_new_str + index) = *(ptr + index);
+        index++;
     }
-    *now_new_str = '\0';
+    *(now_new_str + index) = '\0';
     return new_str;
 }
 
 char* Strncpy(char* new_str, const char* ptr, size_t num) {
 
     char* now_new_str = new_str;
-    while (*ptr != '\0') {
+    int index = 0;
+    while (*(ptr + index) != '\0') {
         if (num == 0)
             break;
-        *now_new_str = *ptr;
-        ptr++;
-        now_new_str++;
+        *(now_new_str + index) = *(ptr + index);
+        index++;
         num--;
     }
-    if (num != 0)
-        *now_new_str = '\0';
+    *(now_new_str + index) = '\0';
     return new_str;
 
 }
 
 char* Strcat(char* first_str, const char* second_str) {
+       char* start_first_str = first_str;
        while (*first_str != '\0') {
             first_str++;
        }
 
-       while (*second_str != '\0') {
-            *first_str = *second_str;
-            first_str++;
-            second_str++;
+       int index = 0;
+       while (*(second_str + index) != '\0') {
+            *(first_str + index) = *(second_str + index);
+            index++;
        }
-       *first_str = '\0';
-       return first_str;
+       *(first_str + index) = '\0';
+       return start_first_str;
 }
 
 char* Strncat(char* first_str, const char* second_str, size_t num) {
+       char* start_first_str = first_str;
        while (*first_str != '\0') {
             first_str++;
        }
 
-       while (*second_str != '\0') {
+       int index = 0;
+       while (*(second_str + index) != '\0') {
             if (num == 0)
                 break;
-            *first_str = *second_str;
-            first_str++;
-            second_str++;
+            *(first_str + index) = *(second_str + index);
+            index++;
             num--;
        }
-       *first_str = '\0';
-       return first_str;
+       *(first_str + index) = '\0';
+       return start_first_str;
 
 }
 
@@ -135,7 +140,7 @@ char* Fgets(char* ptr, int num, FILE* file) {
                 break;
             *ptr = c;
             num--;
-            if (*ptr == '\n') {
+            if (*ptr == '\n') { //не помещаю в условие цикла, так как \n должен быть считан
                 ptr++;
                 break;
             }
@@ -150,20 +155,26 @@ char* Fgets(char* ptr, int num, FILE* file) {
 
 char* Strdup(const char* str) {
 
+    if (malloc((Strlen(str) + 1) * sizeof(char)) == NULL)
+        return NULL;
+
     char* buff_copy = (char*) malloc((Strlen(str) + 1) * sizeof(char));
     char* start_buff_copy = buff_copy;
-    while (*str != '\0') {
-          *buff_copy = *str;
-          str++;
-          buff_copy++;
+    int index = 0;
+    while (*(str + index) != '\0') {
+          *(buff_copy + index) = *(str + index);
+          index++;
     }
-    *buff_copy = '\0';
+    *(buff_copy + index)= '\0';
     return start_buff_copy;
 }
 
-char* Getline(int size_buff, FILE* file) {
+char* Getline(char* buff ,int size_buff, FILE* file) {
 
-    char* buff = (char*) malloc((size_buff + 1) * sizeof(char));
+    if (realloc(buff, (size_buff + 1) * sizeof(char)) == NULL)
+        return NULL;
+
+    buff = (char*) realloc(buff, (size_buff + 1) * sizeof(char));
     char* start_buff = buff;
     if ((file == NULL) || (size_buff == 0))
         return NULL;
@@ -179,5 +190,29 @@ char* Getline(int size_buff, FILE* file) {
     *buff = '\0';
     return start_buff;
 
+}
+
+long long int Strstr(const char* String, const char* SubString) {
+
+    if ((Strlen(SubString)) > (Strlen(String)))//если подстрока больше строки
+        return -1;
+
+    int number_of_matches = 0; //количество совпадений с заданной подстрокой
+    const char* start_ptr = String;
+    int index = 0;
+
+    while (*(String + index) != '\0') {
+
+         while (*(String + index) == *(SubString + index)) {
+              number_of_matches++;
+              index++;
+         }
+         if (number_of_matches == Strlen(SubString))
+            return String - start_ptr;
+         number_of_matches = 0;
+         String++;
+         index = 0;
+    }
+    return -1; //подстрока не найдена
 }
 
