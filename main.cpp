@@ -20,15 +20,19 @@ char* Fgets(char* ptr, int num, FILE* file);//считывает символы из входного пото
 char* Getline(char* buff, int size_buff, FILE* file); //считывает строку из входного потока и сохраняет в буффер
 char* Strdup(const char* str);
 long long int Strstr(const char* String, const char* SubString);//ищет подстроку SubString в String и возвращает индекс символа первого вхождения
+int Atoi(const char* ptr);
+long long int OptimizeStrstr(const char* String, const char* SubString);
 
 int main(void) {
     FILE* file = fopen("stroka.txt","r");
     char* buff = 0;
-    char str1[20] = "vdcabcvd ";
+    char str1[20] = "vbcabcvd ";
     char str2[10] = "abc";
-    printf("%s\n", Strcat(str1, str2));
-    printf("%lld\n", Strstr(str1, str2));
-    printf("%s", Getline(buff , 3 , file));
+    //printf("%s\n", Strcat(str1, str2));
+    printf("%lld", OptimizeStrstr(str1, str2));
+    //printf("%s", Getline(buff , 3 , file));
+    //char str[10] = "  -2354aa";
+    //printf("%d", Atoi(str));
     return 0;
 }
 
@@ -140,7 +144,7 @@ char* Fgets(char* ptr, int num, FILE* file) {
                 break;
             *ptr = c;
             num--;
-            if (*ptr == '\n') { //не помещаю в условие цикла, так как \n должен быть считан
+            if (*ptr == '\n') {
                 ptr++;
                 break;
             }
@@ -187,6 +191,7 @@ char* Getline(char* buff ,int size_buff, FILE* file) {
             c = fgetc(file);
             buff++;
     }
+
     *buff = '\0';
     return start_buff;
 
@@ -194,10 +199,12 @@ char* Getline(char* buff ,int size_buff, FILE* file) {
 
 long long int Strstr(const char* String, const char* SubString) {
 
-    if ((Strlen(SubString)) > (Strlen(String)))//если подстрока больше строки
+    int len_str = Strlen(SubString);
+
+    if ((len_str) > (Strlen(String)))
         return -1;
 
-    int number_of_matches = 0; //количество совпадений с заданной подстрокой
+    int number_of_matches = 0;
     const char* start_ptr = String;
     int index = 0;
 
@@ -207,12 +214,74 @@ long long int Strstr(const char* String, const char* SubString) {
               number_of_matches++;
               index++;
          }
-         if (number_of_matches == Strlen(SubString))
+         if (number_of_matches == len_str)
             return String - start_ptr;
          number_of_matches = 0;
          String++;
          index = 0;
     }
-    return -1; //подстрока не найдена
+    return -1;
+}
+
+int Atoi(const char* ptr) {
+
+    int num = 0;
+    bool have_minus = false;
+    int index = 0;
+    while (*(ptr + index) == ' ')
+        index++;
+    if (*(ptr + index) == '-') {
+        have_minus = true;
+        index++;
+    }
+    while (('0' <= *(ptr + index)) && (*(ptr + index) <= '9'))  {
+
+        num = 10 * num + (*(ptr + index) - '0');
+        index++;
+
+    }
+    if (have_minus)
+        return (-num);
+    return num;
+}
+
+long long int OptimizeStrstr(const char* String, const char* SubString) {
+
+    const char* start_string = String;
+    int count_symbols[26];
+
+    for (int i = 0; i<26; i++) //заполняем массив -1
+        count_symbols[i] = -1;
+
+    int index = 0;
+    while (*(SubString + index) != '\0') { //заполняем массив с индексами
+        count_symbols[*(SubString + index) - 'a'] = index; //записываем индекс самого праваого вхождения элемента в подстроку
+        index++;
+    }
+    int len_substring = Strlen(SubString) - 1;
+    index = len_substring;
+    while (*(String + index) != '\0') {
+
+        while (*(String + index) == *(SubString + index))  {
+            index--;
+        }
+
+        if (index == -1) // нашлась нужная подстрока
+             return String - start_string;
+
+        if (count_symbols[*(String + index) - 'a'] != 0) {
+             String = String + (len_substring - count_symbols[*(String + index) - 'a']);//перемещаем указатель
+                                  //так, чтобы одинаковые символы находились друг под другом
+        } else {
+            String = String + len_substring + 1; //перемещаем указатель так,
+                         //чтобы он оказался сразу после несовпавшего символа
+        }
+
+        index = len_substring;
+
+    }
+
+    return -1; //в строке нет такой подстроки
+
 }
 
