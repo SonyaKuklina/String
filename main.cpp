@@ -1,5 +1,6 @@
 //#include <TXLib.h>
 #include <stdio.h>
+#include <assert.h>
 #include <stdint.h>
 #include <string.h>
 #include <limits.h>
@@ -18,21 +19,25 @@ char* Strcat(char* first_str, const char* second_str); //склеивание двух строк и
 char* Strncat(char* first_str, const char* second_str, size_t num);
 char* Fgets(char* ptr, int num, FILE* file);//считывает символы из входного потока
 char* Getline(char* buff, int size_buff, FILE* file); //считывает строку из входного потока и сохраняет в буффер
-char* Strdup(const char* str);
+char* Strdup(const char* str); //создаёт копию строки в динамической памяти и возвращает указатель на неё
 long long int Strstr(const char* String, const char* SubString);//ищет подстроку SubString в String и возвращает индекс символа первого вхождения
 int Atoi(const char* ptr);
 long long int OptimizeStrstr(const char* String, const char* SubString);
-
+int Strcmp(const char* first_string, const char* second_string);
+int BackStrcmp(const char* first_string, const char* second_string);
+char** ReadText(char** text);
+void ChangeStrings(char** string1, char** string2);
+char** BubbleSort(char** text, int sizeText);
 int main(void) {
-    FILE* file = fopen("stroka.txt","r");
-    char* buff = 0;
-    char str1[20] = "vbcabcvd ";
-    char str2[10] = "abc";
-    //printf("%s\n", Strcat(str1, str2));
-    printf("%lld", OptimizeStrstr(str1, str2));
-    //printf("%s", Getline(buff , 3 , file));
-    //char str[10] = "  -2354aa";
-    //printf("%d", Atoi(str));
+
+    char* text[5] = {0};
+    char** ptr = ReadText((char**)text);
+    if (ptr == NULL)
+        return -1;
+    char** ptr2 = BubbleSort(ptr, 5);
+    for (int i = 0; i < 5; i++) {
+        printf("%s", *(ptr2 + i));
+    }
     return 0;
 }
 
@@ -157,7 +162,9 @@ char* Fgets(char* ptr, int num, FILE* file) {
 }
 
 
-char* Strdup(const char* str) {
+char* Strdup(const char* str) { //принимает указатель на строку, в которую будет происходить копирование
+                                //выделяет под неё динамическую память, копирует туда строку
+                                //и возвращает адрес выделенной дин памяти
 
     if (malloc((Strlen(str) + 1) * sizeof(char)) == NULL)
         return NULL;
@@ -269,7 +276,7 @@ long long int OptimizeStrstr(const char* String, const char* SubString) {
         if (index == -1) // нашлась нужная подстрока
              return String - start_string;
 
-        if (count_symbols[*(String + index) - 'a'] != 0) {
+        if (count_symbols[*(String + index) - 'a'] != -1) {
              String = String + (len_substring - count_symbols[*(String + index) - 'a']);//перемещаем указатель
                                   //так, чтобы одинаковые символы находились друг под другом
         } else {
@@ -284,4 +291,97 @@ long long int OptimizeStrstr(const char* String, const char* SubString) {
     return -1; //в строке нет такой подстроки
 
 }
+
+int Strcmp(const char* first_string, const char* second_string) {
+
+    int index = 0;
+    while ((*(first_string + index) != '\0') && (*(second_string + index) != '\0')) {
+        if (*(first_string + index) != *(second_string + index)) {
+            if (*(first_string + index) > *(second_string + index))
+                return 1;
+            if (*(first_string + index) < *(second_string + index))
+                return -1;
+        }
+        index++;
+    }
+    if (*(first_string + index) == '\0' && *(second_string + index) == '\0')
+        return 0;
+    else if (*(first_string + index) == '\0' && *(second_string + index) != '\0')
+        return -1;
+    else
+        return 1;
+
+}
+
+int BackStrcmp(const char* first_string, const char* second_string) {  //возвращает 1 если первая строка больше второй
+
+    int index_first = Strlen(first_string) - 1;
+    int index_second = Strlen(second_string) - 1;
+    while ((index_first != -1) && (index_second != -1)) {
+        if (*(first_string + index_first) != *(second_string + index_second)) {
+            if (*(first_string + index_first) > *(second_string + index_second))
+                return 1;
+            if (*(first_string + index_first) < *(second_string + index_second))
+                return -1;
+        }
+        index_first--;
+        index_second--;
+    }
+    if ((index_first == -1) && (index_second == -1))
+        return 0;
+    else if ((index_first != -1) && (index_second == -1))
+        return 1;
+    else
+        return -1;
+}
+
+
+char** ReadText(char** text) {
+
+    assert(text != NULL);
+
+    FILE* file = fopen("Onegin.txt", "r");
+    if (file == NULL) {
+        perror("ERROR");
+        return NULL;
+    }
+    char str[10];
+    int index = 0;
+    while (feof(file) == 0) {
+        if (Fgets(str, 6, file) != NULL)
+            text[index++] = Strdup(str);
+        else
+            return NULL;
+    }
+    return text;
+
+}
+
+void ChangeStrings(char** string1, char** string2) {
+
+    assert(string1 != NULL);
+    assert(string2 != NULL);
+
+    char* per = *string1;
+    *string1 = *string2;
+    *string2 = per;
+
+}
+
+char** BubbleSort(char** text, int sizeTekst) {
+
+    assert(text != NULL);
+
+    for (int i = 0; i < sizeTekst - 1; i++) {
+        for (int j = 0; j < sizeTekst - 1; j++) {
+            if (Strcmp(text[j], text[j+1]) == 1) {
+                ChangeStrings(text + j, text + j + 1);
+            }
+        }
+    }
+    return text;
+
+}
+
+
 
