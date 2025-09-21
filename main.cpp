@@ -22,28 +22,19 @@
 
 int main(void) {
 
-    TextPr text_pr;
-    TextPr *ptr_text = &text_pr;
-    char** ptr = &text_pr.text;
-    long int size_f = SizeOfFile(); //количество элементов в файле
-    if ( size_f == -1 )
-        return -1;
-    FILE* file_in = fopen("Onegin.txt", "rb");
-    char* bufer = (char*) malloc(sizeof(char) * (size_f + 1));//для нулевого символа
+    Sizes size_par = {};
 
+    char* bufer = CorrectReadAndSizeFile(&size_par);
+
+    printf("%s", bufer);
     if (bufer == NULL)
         return -1;
-    size_t size_read = fread(bufer, sizeof(char), size_f, file_in); //количество считанных символов
-    *(bufer + size_read) = '\0';
 
-    if (size_read != size_f)
-        return -1;//неудачное выделение памяти
+    TextPr* text_ptr = (TextPr*) calloc( size_par.size_text, sizeof(TextPr) );
 
-    (*ptr_text).size_text = CountNewStr(bufer);
-    ptr = (char**) calloc(text_pr.size_text, sizeof(char*) );//создаём массив указателей нужного размера
-    FillText(bufer, ptr_text, ptr, size_f);//заполнили массив text и записали его длину
+    FillText(bufer, text_ptr, &size_par);//заполнение массива типа TextPr
 
-    if (SortAndOutOnegin(ptr_text, ptr, bufer) == -1)
+    if (SortAndOutOnegin(text_ptr, bufer, &size_par) == -1)
         return -1;
     return 0;
 }

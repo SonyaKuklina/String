@@ -12,6 +12,8 @@ long int SizeOfFile(void); //пределяет размер файла в байтах (для последующего с
 
 long int CountNewStr(char* bufer); //считает количество строк в файле (чтобы создать массив указателей)
 
-void FillText(char* bufer, TextPr* ptr_text, char** ptr, long int size_f); //заполняем массив text указателями
+void FillText(char* bufer, TextPr* text_ptr, Sizes* size_par); //заполняем массив text указателями
+
+char* CorrectReadAndSizeFile(Sizes* size_par);
 
 #endif

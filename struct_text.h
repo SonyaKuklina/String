@@ -3,7 +3,12 @@
 
 struct TextPr {
         char* text;
-        long int size_text;
+        int len_str;
+       };
+struct Sizes {
+        long int size_text = 0;
+        long int size_f = 0;
+        long int size_read = 0;
        };
 
 #endif

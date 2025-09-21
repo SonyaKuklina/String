@@ -13,8 +13,12 @@ int CompareStrcmp(const void* string1, const void* string2);
 
 int CompareBackStrcmp(const void* string1, const void* string2);
 
-int SortAndOutOnegin(TextPr* ptr_text, char** ptr, char* bufer);
+int SortAndOutOnegin(TextPr* ptr_text, char* bufer, Sizes* size_par);
 
-void DirectSort(TextPr* ptr_text, char** ptr);
+int DirectSort(TextPr* ptr_text, Sizes* size_par, const char* title1_onegin, FILE* file_out);
+
+void ReverseSort(TextPr* text_ptr, Sizes* size_par, const char* title2_onegin, FILE* file_out);
+
+void WithoutSort(TextPr* text_ptr, Sizes* size_par, char* bufer, const char* title_onegin, FILE* file_out);
 
 #endif

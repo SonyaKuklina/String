@@ -6,6 +6,9 @@
 
 int Strcmp(const char* first_string, const char* second_string) {
 
+    assert(first_string != NULL);
+    assert(second_string != NULL);
+
     int index1 = 0, index2 = 0;
 
     while (!CorrectSymb(first_string, index1))
@@ -39,6 +42,9 @@ int Strcmp(const char* first_string, const char* second_string) {
 }
 
 int BackStrcmp(const char* first_string, const char* second_string) {  //возвращает 1 если первая строка больше второй
+
+    assert(first_string != NULL);
+    assert(second_string != NULL);
 
     int index1 = Strlen(first_string) - 1;
     int index2 = Strlen(second_string) - 1;
@@ -75,12 +81,17 @@ int BackStrcmp(const char* first_string, const char* second_string) {  //возвращ
 
 bool CorrectSymb(const char* str, int index) { //проверяет, является ли текущий символ буквой или нет
 
+    assert(str != NULL);
+
     if (isalpha(*(str + index)) == 0)
         return false;
     return true;
 }
 
 bool EqualSymb(const char* string1, const char* string2, int index_first, int index_second) {
+
+    assert(string1 != NULL);
+    assert(string2 != NULL);
 
     const char* string1_copy = string1;
     const char* string2_copy = string2;

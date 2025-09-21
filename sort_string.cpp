@@ -4,15 +4,31 @@
 #include <cassert>
 #include "string_comparison.h"
 
-void BubbleSort(char** ptr, TextPr* ptr_text) {
+void BubbleSort(TextPr* text_ptr, Sizes* size_par) {
 
-    assert(ptr != NULL);
-    assert(ptr_text != NULL);
+    assert(text_ptr != NULL);
+    assert(size_par != NULL);
 
-    for (int i = 0; i < (*ptr_text).size_text - 1; i++) {
-        for (int j = 0; j < (*ptr_text).size_text - 1; j++) {
-            if (BackStrcmp(ptr[j], ptr[j + 1] ) == 1) {
-                ChangeStrings(ptr + j, ptr + j + 1);
+    for (int i = 0; i < (size_par -> size_text) - 1; i++) {
+        for (int j = 0; j < (size_par-> size_text) - 1; j++) {
+
+            if (Strcmp((text_ptr + j) -> text, (text_ptr + j + 1) -> text ) == 1) {
+                ChangeStrings(&((text_ptr + j) -> text), &((text_ptr + j + 1) -> text));
+            }
+        }
+    }
+
+}
+
+void BubbleSortBack(TextPr* text_ptr, Sizes* size_par) {
+
+    assert(text_ptr != NULL);
+    assert(size_par != NULL);
+
+    for (int i = 0; i < (size_par -> size_text) - 1; i++) {
+        for (int j = 0; j < (size_par-> size_text) - 1; j++) {
+            if (BackStrcmp((text_ptr + j) -> text, (text_ptr + j + 1) -> text ) == 1) {
+                ChangeStrings(&((text_ptr + j) -> text), &((text_ptr + j + 1) -> text));
             }
         }
     }
@@ -21,75 +37,119 @@ void BubbleSort(char** ptr, TextPr* ptr_text) {
 
 int CompareStrcmp(const void* string1, const void* string2) {
 
-    const char* str1 = * (char**)(string1);
-    const char* str2 = * (char**)(string2);
-    return Strcmp(str1,str2);
+    assert(string1 != NULL);
+    assert(string2 != NULL);
+
+    const TextPr* str1 = (const TextPr*)(string1);
+    const TextPr* str2 = (const TextPr*)(string2);
+
+    assert(str1 != NULL);
+    assert(str2 != NULL);
+
+    return Strcmp(str1 -> text ,str2 -> text);
+
 }
 
 int CompareBackStrcmp(const void* string1, const void* string2) {
 
-    const char* str1 = *(char**)(string1);
-    const char* str2 = *(char**)(string2);
-    return BackStrcmp(str1, str2);
+    assert(string1 != NULL);
+    assert(string2 != NULL);
+
+    const TextPr* str1 = (const TextPr*)(string1);
+    const TextPr* str2 = (const TextPr*)(string2);
+    return BackStrcmp(str1 -> text, str2 -> text);
 }
 
-int SortAndOutOnegin(TextPr* ptr_text, char** ptr, char* bufer) {
+int SortAndOutOnegin(TextPr* text_ptr, char* bufer, Sizes* size_par) {
+
+    assert(text_ptr != NULL);
+    assert(bufer != NULL);
+    assert(size_par != NULL);
 
     const char* title1_onegin = "ONEGIN. REGUAL SORTING\n\n";
     const char* title2_onegin = "\n\n\n\n\nONEGIN. REVERSE SORT\n\n";
     const char* title_onegin  = "\n\n\n\n\nONEGIN. WITHOUT SORT\n\n";
 
-    DirectSort(ptr_text, ptr);
+    FILE* file_out = fopen("OneginOut.txt", "w");
 
-    ReverseSort(ptr_text, ptr);
+    if (DirectSort(text_ptr, size_par, title1_onegin, file_out) == -1) {
+        return -1;
+    }
 
-    WithoutSort(ptr_text, ptr, bufer);
+    ReverseSort(text_ptr, size_par, title2_onegin, file_out);
+
+    WithoutSort(text_ptr, size_par, bufer, title_onegin, file_out);
+
+    printf("%s", bufer + 3);
 
     return 0;
 
 }
 
-void DirectSort(TextPr* ptr_text, char** ptr) {
+int DirectSort(TextPr* text_ptr, Sizes* size_par, const char* title1_onegin, FILE* file_out) {
 
-    qsort(ptr, (*ptr_text).size_text, sizeof(char*), CompareStrcmp);
+    assert(text_ptr != NULL);
+    assert(size_par != NULL);
+    assert(file_out != NULL);
 
-    FILE* file_out = fopen("OneginOut.txt", "w");
+    qsort(text_ptr, (size_par -> size_text), sizeof(TextPr), CompareStrcmp);
+    /*for (int i = 0; i < (size_par -> size_text); i++) {
+        printf("%s ", (text_ptr + i) -> text);
+    } */
     if (file_out == NULL)
         return -1;
+
     fputs(title1_onegin, file_out);
     int index = 0;
-    while (index < (*ptr_text).size_text) {
-        fputs(*(ptr + index), file_out);
+    TextPr* start_text_ptr = text_ptr;
+    while (index < (size_par -> size_text)) {
+        //printf("%d ", *(text_ptr -> text));
+        fputs((start_text_ptr -> text), file_out);
         fputc('\n', file_out);
         index++;
+        start_text_ptr++;
     }
+    return 0;
 
 }
 
-void ReverseSort(TextPr* ptr_text, char** ptr) {
+void ReverseSort(TextPr* text_ptr, Sizes* size_par, const char* title2_onegin, FILE* file_out) {
 
-    qsort(ptr, (*ptr_text).size_text, sizeof(char*), CompareBackStrcmp);
+    assert(text_ptr != NULL);
+    assert(size_par != NULL);
+    assert(file_out != NULL);
 
+    qsort(text_ptr, (size_par -> size_text), sizeof(TextPr), CompareBackStrcmp);
+
+    TextPr* start_text_ptr = text_ptr;
     fputs(title2_onegin, file_out);
-    index = 0;
-    while (index < (*ptr_text).size_text) {
-        fputs(*(ptr + index), file_out);
+    int index = 0;
+    while (index < (size_par -> size_text)) {
+        fputs((start_text_ptr -> text), file_out);
         fputc('\n', file_out);
         index++;
+        start_text_ptr++;
     }
 
 }
 
-void WithoutSort(TextPr* ptr_text, char** ptr, char* bufer) {
+void WithoutSort(TextPr* text_ptr, Sizes* size_par, char* bufer, const char* title_onegin, FILE* file_out) {
+
+    assert(text_ptr != NULL);
+    assert(size_par != NULL);
+    assert(file_out != NULL);
+    assert(bufer != NULL);
 
     fputs(title_onegin, file_out);
 
-    index = 0;
-
-    while (index < (*ptr_text).size_text) {
+    int index = 0;
+   // printf("%s", bufer);
+    while (index < (size_par -> size_text)) {
         fputs(bufer, file_out);
         fputc('\n', file_out);
-        bufer += Strlen(bufer) + 1;
+        bufer +=  (text_ptr -> len_str) + 1;
+        printf("%d ", (text_ptr -> len_str));
+        text_ptr++;
         index++;
     }
 
